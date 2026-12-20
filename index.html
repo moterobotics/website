@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mote Robotics</title>
+<meta name="description" content="Mote Robotics: one robot, any job. Coming soon.">
+<meta property="og:title" content="Mote Robotics">
+<meta property="og:description" content="One robot. Any job. Coming soon.">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<style>
+  :root { --ink:#0B0B0F; --dot:#FF5B2E; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; overflow:hidden; }
+  body { background:radial-gradient(1200px 800px at 50% 40%, #16161d 0%, var(--ink) 60%); color:#fff;
+         font-family: ui-sans-serif, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+         -webkit-tap-highlight-color: transparent; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  main { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         text-align:center; padding:24px; pointer-events:none; }
+  .logo { width:min(420px, 72vw); height:auto; pointer-events:auto; }
+  #logodot { cursor:pointer; transform-origin:center; transform-box:fill-box; transition:transform .25s cubic-bezier(.3,1.6,.5,1); }
+  #logodot:hover { transform:scale(1.12); }
+  #logodot.pop { transform:scale(.82); }
+  .tag { margin-top:28px; font-size:clamp(18px, 2.6vw, 24px); font-weight:600; letter-spacing:-.01em; }
+  .tag .job { color:var(--dot); display:inline-block; transition:opacity .25s, transform .25s; }
+  .tag .job.out { opacity:0; transform:translateY(-6px); }
+  .soon { margin-top:16px; font-size:12px; letter-spacing:.34em; text-transform:uppercase; color:rgba(255,255,255,.5); font-weight:600; }
+  footer { position:fixed; bottom:18px; left:0; right:0; text-align:center; font-size:12px; color:rgba(255,255,255,.3); z-index:1; pointer-events:none; }
+  @media (prefers-reduced-motion: reduce) { .tag .job { transition:none; } }
+</style>
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+<main>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1138 404" class="logo" id="logo" role="img" aria-label="mote"><path d="M84.8 334.4V123.59999999999997H138.8L143.60000000000002 153.59999999999997H146.4Q153.60000000000002 142.79999999999995 163.8 134.79999999999995Q174.0 126.79999999999995 186.4 122.79999999999995Q198.8 118.79999999999995 212.8 118.79999999999995Q234.4 118.79999999999995 249.60000000000002 127.39999999999996Q264.8 135.99999999999997 272.8 153.59999999999997H275.6Q282.8 142.79999999999995 293.0 134.79999999999995Q303.20000000000005 126.79999999999995 315.80000000000007 122.79999999999995Q328.40000000000003 118.79999999999995 342.0 118.79999999999995Q364.0 118.79999999999995 379.20000000000005 126.99999999999996Q394.40000000000003 135.19999999999996 402.6 151.79999999999995Q410.8 168.39999999999998 410.8 193.99999999999997V334.4H345.2V203.99999999999997Q345.2 195.19999999999996 343.2 188.99999999999997Q341.2 182.79999999999998 337.6 178.59999999999997Q334.0 174.39999999999998 328.4 172.39999999999998Q322.8 170.39999999999998 316.40000000000003 170.39999999999998Q306.0 170.39999999999998 297.8 175.79999999999995Q289.6 181.19999999999996 285.20000000000005 190.19999999999996Q280.8 199.19999999999996 280.8 211.2V334.4H215.20000000000002V203.99999999999997Q215.20000000000002 195.19999999999996 213.20000000000002 188.99999999999997Q211.20000000000002 182.79999999999998 207.60000000000002 178.59999999999997Q204.0 174.39999999999998 198.4 172.39999999999998Q192.8 170.39999999999998 186.4 170.39999999999998Q176.0 170.39999999999998 167.8 175.79999999999995Q159.60000000000002 181.19999999999996 155.0 190.19999999999996Q150.4 199.19999999999996 150.4 211.2V334.4Z M779.5999999999999 339.2Q759.1999999999999 339.2 745.0 333.0Q730.8 326.79999999999995 723.8 314.4Q716.8 302.0 716.8 284.4V171.19999999999996H689.1999999999999V123.59999999999997H718.8L732.4 61.99999999999994H782.0V123.59999999999997H823.1999999999999V171.19999999999996H782.0V268.4Q782.0 279.59999999999997 786.4 285.59999999999997Q790.8 291.59999999999997 802.4 291.59999999999997H823.1999999999999V332.4Q818.0 334.0 810.2 335.79999999999995Q802.4 337.59999999999997 794.4 338.4Q786.4 339.2 779.5999999999999 339.2Z M958.8 339.2Q922.8 339.2 897.5999999999999 327.4Q872.4 315.59999999999997 859.0 291.19999999999993Q845.5999999999999 266.79999999999995 845.5999999999999 228.79999999999995Q845.5999999999999 191.59999999999997 858.8 167.19999999999996Q872.0 142.79999999999995 896.8 130.79999999999995Q921.5999999999999 118.79999999999995 956.4 118.79999999999995Q990.8 118.79999999999995 1014.6 130.39999999999998Q1038.4 141.99999999999997 1050.8000000000002 165.99999999999997Q1063.2 189.99999999999997 1063.2 227.99999999999997V241.99999999999997H912.0Q912.0 258.79999999999995 916.8 270.4Q921.5999999999999 282.0 931.5999999999999 288.0Q941.5999999999999 294.0 958.4 294.0Q968.4 294.0 976.0 291.6Q983.5999999999999 289.2 988.8 284.6Q994.0 280.0 996.8 273.6Q999.5999999999999 267.2 999.5999999999999 259.2H1063.2Q1063.2 278.4 1056.2 293.4Q1049.2 308.4 1035.6 318.59999999999997Q1022.0 328.79999999999995 1002.5999999999999 334.0Q983.1999999999999 339.2 958.8 339.2ZM912.4 205.59999999999997H996.4Q996.4 195.19999999999996 993.8 187.39999999999998Q991.1999999999999 179.59999999999997 986.1999999999999 174.39999999999998Q981.1999999999999 169.19999999999996 974.1999999999999 166.59999999999997Q967.1999999999999 163.99999999999997 958.0 163.99999999999997Q943.5999999999999 163.99999999999997 934.0 168.79999999999995Q924.4 173.59999999999997 919.2 182.79999999999995Q914.0 191.99999999999997 912.4 205.59999999999997Z" fill="#FFFFFF"/><circle id="logodot" cx="557.8" cy="229.2" r="107.304" fill="#FF5B2E"/></svg>
+  <p class="tag">One robot. Any <span class="job" id="job">job</span>.</p>
+  <p class="soon">Coming soon</p>
+</main>
+<footer>&copy; 2026 Mote Robotics&trade;</footer>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('swarm'), ctx = cv.getContext('2d');
+  let W, H, DPR;
+  function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  resize(); addEventListener('resize', resize);
+
+  const N = Math.round(Math.min(90, Math.max(36, W * H / 14000)));
+  const motes = Array.from({length: N}, (_, i) => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * 1.2, vy: (Math.random() - .5) * 1.2,
+    r: i % 7 === 0 ? 3.4 : 1.4 + Math.random() * 1.6,
+    hot: i % 3 === 0,           // orange vs white
+    tx: 0, ty: 0
+  }));
+
+  const pointer = { x: W / 2, y: H / 2, active: false };
+  const setP = (x, y) => { pointer.x = x; pointer.y = y; pointer.active = true; };
+  addEventListener('pointermove', e => setP(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', e => { setP(e.clientX, e.clientY); burst(e.clientX, e.clientY); }, { passive: true });
+  addEventListener('pointerleave', () => pointer.active = false);
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) pointer.active = false; });
+
+  function burst(x, y) {
+    for (const m of motes) { const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy) || 1;
+      if (d < 220) { const k = (220 - d) / 220 * 7; m.vx += dx / d * k; m.vy += dy / d * k; } }
+  }
+
+  // formations: free -> ring -> grid -> wave -> free
+  const modes = ['free', 'ring', 'grid', 'wave'];
+  let mode = 0, t0 = 0;
+  function center() { const dot = document.getElementById('logodot').getBoundingClientRect();
+    return { x: dot.left + dot.width / 2, y: dot.top + dot.height / 2 }; }
+  function setTargets() {
+    const c = center(), m = modes[mode];
+    motes.forEach((p, i) => {
+      if (m === 'ring') { const a = i / N * Math.PI * 2, R = Math.min(W, H) * .36;
+        p.tx = c.x + Math.cos(a) * R; p.ty = c.y + Math.sin(a) * R * .8; }
+      else if (m === 'grid') { const soon = document.querySelector('.soon').getBoundingClientRect();
+        const top = soon.bottom + 34, bottom = H - 70, cols = Math.min(Math.ceil(Math.sqrt(N * 2.6)), Math.floor((W - 40) / 22)),
+          rows = Math.ceil(N / cols), g = Math.max(14, Math.min(34, (bottom - top) / Math.max(1, rows - 1), (W - 60) / cols)),
+          col = i % cols, row = Math.floor(i / cols);
+        p.tx = W / 2 + (col - (cols - 1) / 2) * g; p.ty = top + row * g; }
+      else if (m === 'wave') { const soon = document.querySelector('.soon').getBoundingClientRect(), u = i / (N - 1);
+        p.tx = W * (.08 + u * .84); p.ty = Math.min(H - 80, soon.bottom + (H - soon.bottom) * .45); }
+    });
+  }
+  const dotEl = document.getElementById('logodot');
+  dotEl.addEventListener('pointerdown', e => { e.stopPropagation(); mode = (mode + 1) % modes.length; t0 = performance.now();
+    setTargets(); dotEl.classList.add('pop'); setTimeout(() => dotEl.classList.remove('pop'), 160); });
+  addEventListener('resize', setTargets);
+
+  function step(now) {
+    const m = modes[mode];
+    for (let i = 0; i < N; i++) {
+      const p = motes[i];
+      if (m === 'free') {
+        // light boids: cohesion + alignment + separation with a few neighbours
+        let cx = 0, cy = 0, ax = 0, ay = 0, sx = 0, sy = 0, n = 0;
+        for (let j = 0; j < N; j++) { if (j === i) continue; const q = motes[j], dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+          if (d2 < 90 * 90) { n++; cx += q.x; cy += q.y; ax += q.vx; ay += q.vy; if (d2 < 22 * 22) { sx -= dx; sy -= dy; } } }
+        if (n) { p.vx += ((cx / n - p.x) * .0009 + (ax / n - p.vx) * .03); p.vy += ((cy / n - p.y) * .0009 + (ay / n - p.vy) * .03); }
+        p.vx += sx * .012; p.vy += sy * .012;
+        if (pointer.active) { const dx = pointer.x - p.x, dy = pointer.y - p.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 320) { p.vx += dx / d * .06; p.vy += dy / d * .06; if (d < 40) { p.vx -= dx / d * .25; p.vy -= dy / d * .25; } } }
+        p.vx += (Math.random() - .5) * .05; p.vy += (Math.random() - .5) * .05;
+        const sp = Math.hypot(p.vx, p.vy), max = 2.4; if (sp > max) { p.vx *= max / sp; p.vy *= max / sp; }
+      } else {
+        const wob = m === 'wave' ? Math.sin(now / 420 + i * .35) * Math.min(28, (H - 80 - p.ty) * .9 + 10) : 0;
+        const delay = Math.min(1, Math.max(0, (now - t0 - i * 6) / 400));
+        p.vx += ((p.tx - p.x) * .012) * delay; p.vy += ((p.ty + wob - p.y) * .012) * delay;
+        p.vx *= .86; p.vy *= .86;
+      }
+      p.x += p.vx; p.y += p.vy;
+      if (m === 'free') { if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10; }
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (modes[mode] === 'grid') {           // modules: faint links between grid neighbours
+      ctx.strokeStyle = 'rgba(255,91,46,.18)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < Math.min(N, i + 14); j++) { const a = motes[i], b = motes[j];
+        if (Math.hypot(a.x - b.x, a.y - b.y) < 38) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } }
+      ctx.stroke();
+    }
+    for (const p of motes) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.hot ? '#FF5B2E' : 'rgba(255,255,255,.55)'; ctx.fill();
+      if (p.hot && p.r > 3) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,91,46,.10)'; ctx.fill(); }
+    }
+  }
+  function loop(now) { step(now); draw(); requestAnimationFrame(loop); }
+  if (reduce) { draw(); } else { requestAnimationFrame(loop); }
+
+  // "One robot. Any ___." cycles through jobs
+  const jobs = ['job', 'task', 'mission', 'function', 'purpose'];
+  let ji = 0; const jobEl = document.getElementById('job');
+  if (!reduce) setInterval(() => { ji = (ji + 1) % jobs.length; jobEl.classList.add('out');
+    setTimeout(() => { jobEl.textContent = jobs[ji]; jobEl.classList.remove('out'); }, 250); }, 2200);
+})();
+</script>
+</body>
+</html>
